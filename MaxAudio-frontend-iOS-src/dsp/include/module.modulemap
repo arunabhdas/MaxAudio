@@ -1,0 +1,4 @@
+module MaxAudioDSP {
+    header "maxaudio_dsp.h"
+    export *
+}

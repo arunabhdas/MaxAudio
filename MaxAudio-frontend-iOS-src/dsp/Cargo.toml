@@ -1,0 +1,17 @@
+[package]
+name = "maxaudio_dsp"
+version = "0.1.0"
+edition = "2021"
+description = "Real-time boost, EQ and look-ahead limiter core for MaxAudio"
+publish = false
+
+[lib]
+# staticlib: linked into the iOS app. rlib: lets `cargo test` run on the host.
+crate-type = ["staticlib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+debug = false

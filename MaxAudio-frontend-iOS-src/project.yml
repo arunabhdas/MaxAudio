@@ -1,0 +1,140 @@
+# XcodeGen spec. Regenerate the Xcode project with `xcodegen generate`.
+# Build the Rust DSP core first: ./Scripts/build-dsp.sh
+name: MaxAudio
+options:
+  bundleIdPrefix: com.offsideai
+  deploymentTarget:
+    iOS: "27.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    CODE_SIGN_STYLE: Automatic
+    # Set your team here or in Xcode's Signing & Capabilities tab.
+    DEVELOPMENT_TEAM: ""
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+    # The Rust core is built for Apple Silicon simulators only.
+    "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+
+targets:
+  MaxAudio:
+    type: application
+    platform: iOS
+    sources:
+      - MaxAudio
+      - Shared
+    dependencies:
+      - framework: Frameworks/MaxAudioDSP.xcframework
+        embed: false
+      - target: MaxAudioControls
+    entitlements:
+      path: MaxAudio/App/MaxAudio.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.offsideai.maxaudio
+    info:
+      path: MaxAudio/App/Info.plist
+      properties:
+        CFBundleDisplayName: MaxAudio
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIBackgroundModes:
+          - audio
+          - bluetooth-central
+        NSSupportsLiveActivities: true
+        NSMicrophoneUsageDescription: MaxAudio uses the microphone for Live Listen, sending nearby sound to your headphones.
+        NSBluetoothAlwaysUsageDescription: MaxAudio uses Bluetooth to find, connect and disconnect your Bluetooth LE devices.
+        NSAppleMusicUsageDescription: MaxAudio needs access to your music library to play your tracks with boost.
+        NSPhotoLibraryAddUsageDescription: MaxAudio saves boosted videos to your photo library when you choose Save Video.
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Audio
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.audio
+          - CFBundleTypeName: Video
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.movie
+        LSSupportsOpeningDocumentsInPlace: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.offsideai.maxaudio
+        TARGETED_DEVICE_FAMILY: "1,2"
+        # Lets shared code tell the app apart from the widget extension.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) MAXAUDIO_APP
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+  MaxAudioControls:
+    type: app-extension
+    platform: iOS
+    sources:
+      - MaxAudioControls
+      - Shared
+    entitlements:
+      path: MaxAudioControls/MaxAudioControls.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.offsideai.maxaudio
+    info:
+      path: MaxAudioControls/Info.plist
+      properties:
+        CFBundleDisplayName: MaxAudio
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.offsideai.maxaudio.controls
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+
+  MaxAudioTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - MaxAudioTests
+    dependencies:
+      - target: MaxAudio
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.offsideai.maxaudio.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  MaxAudio:
+    build:
+      targets:
+        MaxAudio: all
+        MaxAudioTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - MaxAudioTests
+    archive:
+      config: Release
